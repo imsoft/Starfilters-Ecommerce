@@ -80,11 +80,14 @@ if (selected) {
   // tienen su propio desplegable ("Eficiencia").
   if (activeParent) {
     const hijos = await getChildCategories(activeParent.id);
-    const ordenDeGrupos = Object.keys(GRUPOS_DE_EFICIENCIA);
-    gruposDeLaFamilia = hijos
-      .filter((c) => GRUPOS_DE_EFICIENCIA[c.slug] && (c.status === 'active' || c.status == null))
-      .sort((a, b) => ordenDeGrupos.indexOf(a.slug) - ordenDeGrupos.indexOf(b.slug));
     childCats = hijos.filter((c) => !GRUPOS_DE_EFICIENCIA[c.slug]);
+    // Los grupos se buscan por slug y no entre los hijos activos: en producción
+    // esas categorías no están como "active" (por eso nunca salieron en el
+    // desplegable "Tipo"), pero sus páginas sí funcionan y /filtros enlaza a ellas.
+    const grupos = await Promise.all(
+      Object.keys(GRUPOS_DE_EFICIENCIA).map((slug) => getCategoryBySlug(slug))
+    );
+    gruposDeLaFamilia = grupos.filter((g) => g && Number(g.parent_id) === Number(activeParent.id));
   }
 }
 
