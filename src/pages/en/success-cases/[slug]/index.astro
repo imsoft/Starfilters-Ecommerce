@@ -11,10 +11,10 @@ import { getWhatsAppNumber } from "@/lib/site-settings-service";
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) return Astro.redirect('/en/success-cases');
+if (!slug) return new Response(null, { status: 404 });
 
 const caseStudy = await getCaseStudyBySlug(slug);
-if (!caseStudy) return Astro.redirect('/en/success-cases');
+if (!caseStudy) return new Response(null, { status: 404 });
 
 const title = caseStudy.title_en || caseStudy.title;
 const excerpt = caseStudy.excerpt_en || caseStudy.excerpt;

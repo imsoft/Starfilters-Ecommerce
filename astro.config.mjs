@@ -22,6 +22,10 @@ export default defineConfig({
     '/politica_calidad': { status: 301, destination: '/acerca-de' },
     '/terms_cond': { status: 301, destination: '/terms' },
     '/index': { status: 301, destination: '/' },
+    // Páginas duplicadas del sitio anterior: Google las indexaba aparte de
+    // /contacto y /servicios y se repartían las visitas.
+    '/contact': { status: 301, destination: '/contacto' },
+    '/services': { status: 301, destination: '/servicios' },
   },
   output: 'server',
   adapter: node({

@@ -1,4 +1,6 @@
 ---
+import { parDeIdiomas } from '@/lib/route-translations';
+
 export interface Props {
   title: string;
   description: string;
@@ -36,13 +38,28 @@ const {
   noindex = false,
   nofollow = false,
   keywords = [],
-  alternateLanguages = []
+  alternateLanguages: alternativasExplicitas = []
 } = Astro.props;
 
 // URL base del sitio
 const siteUrl = Astro.site || new URL(Astro.url.origin);
 const currentUrl = new URL(Astro.url.pathname, siteUrl);
 const canonicalUrl = canonical || currentUrl.href;
+
+// hreflang: si la página no pasa su par de idiomas, se deduce de la ruta.
+// Siempre van las tres etiquetas (es, en y x-default) con URL absoluta y sin
+// barra final, y las dos versiones de la página anuncian exactamente lo mismo.
+const absoluta = (ruta: string) => new URL(ruta, siteUrl).href;
+const par = parDeIdiomas(Astro.url.pathname);
+const alternateLanguages = alternativasExplicitas.length > 0
+  ? alternativasExplicitas
+  : par && !noindex
+    ? [
+        { lang: 'es', url: absoluta(par.es) },
+        { lang: 'en', url: absoluta(par.en) },
+        { lang: 'x-default', url: absoluta(par.es) },
+      ]
+    : [];
 
 // Imagen por defecto
 const defaultOgImage = new URL('/og-image.jpg', siteUrl).href;
@@ -95,9 +112,6 @@ const siteKeywords = [
 <meta property="og:site_name" content="Star Filters" />
 <meta property="og:locale" content={isEn ? 'en_US' : 'es_MX'} />
 <meta property="og:locale:alternate" content={isEn ? 'es_MX' : 'en_US'} />
-{alternateLanguages.length > 0 && alternateLanguages.map(alt => (
-  <meta property="og:locale:alternate" content={alt.lang === 'en' ? 'en_US' : alt.lang} />
-))}
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />

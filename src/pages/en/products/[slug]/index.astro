@@ -9,10 +9,10 @@ export const prerender = false;
 // idiomas (el selector de idioma solo cambia el prefijo) y, si no es el
 // canónico de este idioma, redirige a él.
 const { slug } = Astro.params;
-if (!slug) return Astro.redirect('/en/products');
+if (!slug) return new Response(null, { status: 404 });
 
 const product = await getProductBySlug(slug);
-if (!product) return Astro.redirect('/en/products');
+if (!product) return new Response(null, { status: 404 });
 
 const canonica = urlDeProducto(product, 'en');
 if (canonica !== Astro.url.pathname) return Astro.redirect(canonica, 301);

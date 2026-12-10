@@ -296,6 +296,18 @@ const quoteWhatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(wa
 
 // Generar datos SEO
 const siteUrl = Astro.site?.href || Astro.url.origin;
+// hreflang: el slug de la ficha cambia entre idiomas, así que el par se arma
+// con la URL real de cada versión (no con la ruta actual).
+const sitioBase = Astro.site || new URL(Astro.url.origin);
+const fichaEs = product.slug ? new URL(urlDeProducto(product, 'es'), sitioBase).href : null;
+const fichaEn = product.slug ? new URL(urlDeProducto(product, 'en'), sitioBase).href : null;
+const alternativasDeIdioma = fichaEs && fichaEn
+  ? [
+      { lang: 'es', url: fichaEs },
+      { lang: 'en', url: fichaEn },
+      { lang: 'x-default', url: fichaEs },
+    ]
+  : [];
 const productKeywords = generateProductKeywords(product);
 const productDescription = extractTextFromHTML(productDesc || '', 160);
 const breadcrumbSchema = generateBreadcrumbSchema([
@@ -603,6 +615,7 @@ const codigoInicial: string =
     title={productName}
     description={productDescription}
     ogType="product"
+    alternateLanguages={alternativasDeIdioma}
     ogImage={mainImage}
     ogImageAlt={productName}
     keywords={productKeywords}
@@ -682,7 +695,7 @@ const codigoInicial: string =
               </p>
             ) : (
               <p class="text-base text-muted-foreground" data-sin-precio>
-                <a href={loginHref} class="font-medium text-primary hover:underline">{isEn ? 'Sign in' : 'Inicia sesión'}</a>
+                <a href={loginHref} rel="nofollow" class="font-medium text-primary hover:underline">{isEn ? 'Sign in' : 'Inicia sesión'}</a>
                 {isEn ? ' to see prices.' : ' para ver los precios.'}
               </p>
             )}
@@ -869,6 +882,7 @@ const codigoInicial: string =
               ) : (
                 <a
                   href={loginHref}
+                  rel="nofollow"
                   class="flex w-full items-center justify-center rounded-md bg-primary px-8 py-3 text-base font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   {isEn ? 'Sign in to see prices and buy' : 'Inicia sesión para ver precios y comprar'}

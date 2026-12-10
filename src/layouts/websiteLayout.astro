@@ -6,6 +6,7 @@ import Navbar from "@/components/shared/Navbar.astro";
 import RevealOnScroll from "@/components/shared/RevealOnScroll.astro";
 import { ClientRouter } from "astro:transitions";
 import { getLangFromUrl } from "@/i18n/utils";
+import { esRutaPrivada, parDeIdiomas } from "@/lib/route-translations";
 
 const lang = getLangFromUrl(Astro.url);
 
@@ -28,7 +29,8 @@ const {
 } = Astro.props;
 
 // Si la variable PUBLIC_NOINDEX=true está en el entorno (staging), forzar noindex en todo el sitio
-const noindex = noindexProp || import.meta.env.PUBLIC_NOINDEX === 'true';
+// Carrito, checkout, pedidos, perfil… nunca deben salir en Google.
+const noindex = noindexProp || esRutaPrivada(Astro.url.pathname) || import.meta.env.PUBLIC_NOINDEX === 'true';
 
 // Las páginas meten <SEO slot="seo">, que trae su propio <title>, descripción,
 // keywords y robots. Este layout ya los emite, así que salían DOS de cada uno
@@ -43,6 +45,13 @@ if (seoSlot) {
     .replace(/<title>[\s\S]*?<\/title>/gi, '')
     .replace(new RegExp(`<meta\\s+name="(?:${repetidos.join('|')})"[^>]*>`, 'gi'), '');
 }
+
+// Respaldo para las páginas que no meten <SEO>: canonical propio y, si la
+// página tiene versión en el otro idioma, sus etiquetas hreflang.
+const sitio = Astro.site || new URL(Astro.url.origin);
+const absoluta = (ruta: string) => new URL(ruta, sitio).href;
+const faltaCanonical = !/rel="canonical"/i.test(seoSlot);
+const par = !noindex && !/hreflang=/i.test(seoSlot) ? parDeIdiomas(Astro.url.pathname) : null;
 ---
 
 <html lang={lang} class="scroll-smooth">
@@ -60,6 +69,14 @@ if (seoSlot) {
     {description && <meta name="description" content={description} />}
     {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    {faltaCanonical && <link rel="canonical" href={absoluta(Astro.url.pathname)} />}
+    {par && (
+      <>
+        <link rel="alternate" hreflang="es" href={absoluta(par.es)} />
+        <link rel="alternate" hreflang="en" href={absoluta(par.en)} />
+        <link rel="alternate" hreflang="x-default" href={absoluta(par.es)} />
+      </>
+    )}
     <Fragment set:html={seoSlot} />
     <ClientRouter />
   </head>

@@ -12,14 +12,14 @@ export const prerender = false;
 const { slug } = Astro.params;
 
 if (!slug) {
-  return Astro.redirect('/en/filters');
+  return new Response(null, { status: 404 });
 }
 
 // Get category by slug
 const category = await getCategoryBySlug(slug);
 
 if (!category) {
-  return Astro.redirect('/en/filters');
+  return new Response(null, { status: 404 });
 }
 
 // Get variants and images
@@ -153,7 +153,7 @@ const breadcrumbSchema = generateBreadcrumbSchema([
         {!haySesion ? (
           <div class="border-t border-border pt-6">
             <p class="text-base text-muted-foreground">
-              <a href={`/en/login?redirect=${encodeURIComponent(Astro.url.pathname)}`} class="font-medium text-primary hover:underline">Sign in</a> to see prices.
+              <a href={`/en/login?redirect=${encodeURIComponent(Astro.url.pathname)}`} rel="nofollow" class="font-medium text-primary hover:underline">Sign in</a> to see prices.
             </p>
           </div>
         ) : (
@@ -214,7 +214,7 @@ const breadcrumbSchema = generateBreadcrumbSchema([
         <!-- Add to cart button -->
         {!haySesion ? (
           <div class="border-t border-border pt-6">
-            <a href={`/en/login?redirect=${encodeURIComponent(Astro.url.pathname)}`} class="block w-full text-center bg-primary text-primary-foreground py-3 px-6 rounded-lg font-medium hover:bg-primary/90 transition-colors">Sign in to see prices and buy</a>
+            <a href={`/en/login?redirect=${encodeURIComponent(Astro.url.pathname)}`} rel="nofollow" class="block w-full text-center bg-primary text-primary-foreground py-3 px-6 rounded-lg font-medium hover:bg-primary/90 transition-colors">Sign in to see prices and buy</a>
           </div>
         ) : (
         <div class="border-t border-border pt-6">

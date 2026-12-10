@@ -12,7 +12,7 @@ const { uuid } = Astro.params;
 
 // Verify UUID is valid
 if (!uuid || typeof uuid !== 'string') {
-  return Astro.redirect('/en/blog');
+  return new Response(null, { status: 404 });
 }
 
 // Get blog post from database by UUID
@@ -20,7 +20,7 @@ const post = await getBlogPostByUuid(uuid);
 
 // If post doesn't exist, redirect
 if (!post) {
-  return Astro.redirect('/en/blog');
+  return new Response(null, { status: 404 });
 }
 
 // Use English fields if available, otherwise fall back to Spanish

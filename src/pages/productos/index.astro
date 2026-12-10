@@ -4,27 +4,39 @@ import SEO from "@/components/shared/SEO.astro";
 import WebshopContent from "@/components/shared/WebshopContent.astro";
 import { generateBreadcrumbSchema } from "@/lib/seo-utils";
 import { getLangFromUrl } from "@/i18n/utils";
+import { seoDeCategoria } from "@/lib/webshop-seo";
 
 export const prerender = false;
 
 const lang = getLangFromUrl(Astro.url);
-const siteUrl = Astro.site?.href || Astro.url.origin;
+const siteUrl = (Astro.site?.href || Astro.url.origin).replace(/\/$/, '');
+
+// Con ?category=<slug> la página es la de esa categoría: título, descripción,
+// canonical y hreflang propios (antes todas se declaraban copia de /productos).
+const categoriaSeo = await seoDeCategoria(Astro.url, 'es', Astro.site || Astro.url.origin);
+
 const breadcrumbSchema = generateBreadcrumbSchema([
   { name: lang === 'en' ? 'Home' : 'Inicio', url: siteUrl },
-  { name: lang === 'en' ? 'Products' : 'Productos', url: `${siteUrl}/productos` }
+  { name: lang === 'en' ? 'Products' : 'Productos', url: `${siteUrl}/productos` },
+  ...(categoriaSeo ? [{ name: categoriaSeo.nombre, url: categoriaSeo.canonical }] : [])
 ]);
+
+const tituloGeneral = lang === 'en' ? 'Products - Star Filters Catalog' : 'Productos - Catálogo Star Filters';
+const descripcionGeneral = lang === 'en' ? 'Explore our full catalog of industrial air filters, cleanroom accessories, UMA units, air showers and laminar flow cabinets.' : 'Explora nuestro catálogo completo de filtros de aire industriales, accesorios para cuarto limpio, unidades UMA, air showers y cabinas de flujo laminar.';
 ---
 
 <WebsiteLayout
   title={lang === 'en' ? 'Products' : 'Productos'}
-  seoTitle={lang === 'en' ? 'Products - Star Filters Catalog' : 'Productos - Catálogo Star Filters'}
-  description={lang === 'en' ? 'Explore our full catalog of industrial air filters, cleanroom accessories, UMA units, air showers and laminar flow cabinets.' : 'Explora nuestro catálogo completo de filtros de aire industriales, accesorios para cuarto limpio, unidades UMA, air showers y cabinas de flujo laminar.'}
+  seoTitle={categoriaSeo?.titulo || tituloGeneral}
+  description={categoriaSeo?.descripcion || descripcionGeneral}
   keywords={lang === 'en' ? ['air filters', 'HEPA filters', 'cleanroom', 'UMA', 'air shower'] : ['filtros de aire', 'filtros HEPA', 'cuarto limpio', 'UMA', 'air shower']}
 >
   <SEO
     slot="seo"
-    title={lang === 'en' ? 'Products - Star Filters' : 'Productos - Star Filters'}
-    description={lang === 'en' ? 'Industrial air filter catalog.' : 'Catálogo de filtros de aire industriales.'}
+    title={categoriaSeo?.titulo || (lang === 'en' ? 'Products - Star Filters' : 'Productos - Star Filters')}
+    description={categoriaSeo?.descripcion || (lang === 'en' ? 'Industrial air filter catalog.' : 'Catálogo de filtros de aire industriales.')}
+    canonical={categoriaSeo?.canonical}
+    alternateLanguages={categoriaSeo?.alternativas}
     ogType="website"
     keywords={lang === 'en' ? ['air filters', 'HEPA filters'] : ['filtros de aire', 'filtros HEPA']}
   />

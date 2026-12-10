@@ -3,21 +3,28 @@ import ProductDetail from "@/components/shared/ProductDetail.astro";
 import { getProductByUuid, ensureProductSlugs } from "@/lib/product-service";
 import { getProductById } from "@/lib/database";
 import { urlDeProducto } from "@/lib/product-url";
+import { destinoDeCodigoViejo } from "@/lib/legacy-product-redirects";
 
 // Obtener UUID del producto de la URL
 const { id: uuid } = Astro.params;
 
 // Verificar que el ID sea válido
 if (!uuid || typeof uuid !== 'string') {
-  return Astro.redirect('/productos');
+  return new Response(null, { status: 404 });
 }
+
+// Código del sitio anterior (/product/mp_gel, /product/uma…): 301 a su ficha
+// actual. Va antes de buscar en la base porque esos códigos no son uuid.
+const destinoViejo = await destinoDeCodigoViejo(uuid, 'es');
+if (destinoViejo) return Astro.redirect(destinoViejo, 301);
+
 
 // Obtener producto desde la base de datos local
 const product = await getProductByUuid(uuid);
 
-// Si no existe el producto, redirigir
+// Id desconocido: 404 real
 if (!product) {
-  return Astro.redirect('/productos');
+  return new Response(null, { status: 404 });
 }
 
 // Ruta vieja. La ficha vive ahora en /productos/<slug>: aquí solo se

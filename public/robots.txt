@@ -1,62 +1,15 @@
-# robots.txt para Star Filters E-commerce
+# robots.txt de Star Filters (www.starfilters.mx)
+#
+# Un solo grupo para todos los buscadores. Antes había un grupo aparte
+# "User-agent: Googlebot / Allow: /": Google obedece solo al grupo más
+# específico, así que ese grupo anulaba todos los Disallow para Google.
+#
+# Las páginas de sesión y de cuenta (login, carrito, pedidos, perfil…) NO se
+# bloquean aquí a propósito: llevan <meta name="robots" content="noindex">, y
+# Google solo puede leer esa etiqueta si se le deja entrar a la página.
 
-# Permitir todos los bots
 User-agent: *
-Allow: /
-
-# Páginas específicas permitidas
-Allow: /filtros
-Allow: /cuartos-limpios
-Allow: /services
-Allow: /blog
-Allow: /product/
-Allow: /blog/
-Allow: /contact
-Allow: /terms
-Allow: /privacy
-Allow: /en/
-Allow: /en/filters
-Allow: /en/cleanrooms
-Allow: /en/services
-Allow: /en/blog
-Allow: /en/contact
-Allow: /en/terms
-Allow: /en/privacy
-
-# Páginas bloqueadas (admin, auth, APIs)
 Disallow: /admin/
 Disallow: /api/
-Disallow: /login
-Disallow: /signup
-Disallow: /logout
-Disallow: /reset-password
-Disallow: /forgot-password
-Disallow: /change-password
-Disallow: /cart
-Disallow: /carrito
-Disallow: /checkout
-Disallow: /orders
-Disallow: /profile
-Disallow: /purchase-success
 
-# Archivos y directorios bloqueados (sitemap.xml está permitido)
-Disallow: /*.json$
-Disallow: /scripts/
-Disallow: /database/
-
-# Sitemap
-Sitemap: https://starfilters.mx/sitemap.xml
-
-# Configuración para bots específicos
-User-agent: Googlebot
-Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-# Crawl-delay para bots agresivos
-User-agent: *
-Crawl-delay: 1
+Sitemap: https://www.starfilters.mx/sitemap.xml

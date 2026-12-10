@@ -12,15 +12,16 @@ const { uuid } = Astro.params;
 
 // Verificar que el UUID sea válido
 if (!uuid || typeof uuid !== 'string') {
-  return Astro.redirect('/blog');
+  return new Response(null, { status: 404 });
 }
 
 // Obtener post del blog de la base de datos por UUID
 const post = await getBlogPostByUuid(uuid);
 
-// Si no existe el post, redirigir
+// Si no existe el post: 404 real (antes redirigía al listado y Google
+// lo contaba como página válida)
 if (!post) {
-  return Astro.redirect('/blog');
+  return new Response(null, { status: 404 });
 }
 
 // Función para formatear fecha

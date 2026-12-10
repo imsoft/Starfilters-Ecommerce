@@ -111,3 +111,54 @@ export const traducirRuta = (ruta: string, destino: 'es' | 'en'): string => {
   }
   return ruta.replace(/^\/en/, '') || '/';
 };
+
+/**
+ * Páginas privadas (sesión, cuenta, compra). No deben aparecer en Google:
+ * llevan noindex y no se anuncian con hreflang.
+ */
+const RUTAS_PRIVADAS = [
+  '/login', '/signup', '/logout', '/forgot-password', '/reset-password',
+  '/change-password', '/verify-email', '/carrito', '/cart', '/checkout',
+  '/orders', '/profile', '/purchase-success',
+];
+
+export const esRutaPrivada = (ruta: string): boolean => {
+  const sinIdioma = ruta.replace(/^\/en(?=\/|$)/, '') || '/';
+  return RUTAS_PRIVADAS.some((p) => sinIdioma === p || sinIdioma.startsWith(`${p}/`));
+};
+
+/**
+ * Par español/inglés de una página, para las etiquetas hreflang.
+ *
+ * A diferencia de traducirRuta (que sirve al botón de idioma y siempre
+ * devuelve algo), aquí solo se responde cuando el par es seguro: una etiqueta
+ * hreflang hacia una URL que no existe o que redirige hace más daño que no
+ * ponerla. Por eso quedan fuera las páginas privadas, /accesorios (no tiene
+ * página propia en inglés) y las fichas de producto, cuyo slug cambia entre
+ * idiomas y que pasan su par explícito.
+ */
+const PREFIJOS_CON_MISMO_SLUG = ['/blog/', '/casos-de-exito/', '/filtros/'];
+
+export const parDeIdiomas = (ruta: string): { es: string; en: string } | null => {
+  const limpia = ruta.length > 1 ? ruta.replace(/\/+$/, '') : ruta;
+  if (esRutaPrivada(limpia)) return null;
+
+  if (limpia === '/' || limpia === '/en') return { es: '/', en: '/en' };
+
+  if (!esIngles(limpia)) {
+    const en = RUTAS_ES_A_EN[limpia];
+    if (en && !en.includes('?') && RUTAS_EN_A_ES[en] === limpia) return { es: limpia, en };
+    if (PREFIJOS_CON_MISMO_SLUG.some((p) => limpia.startsWith(p))) {
+      return { es: limpia, en: traducirRuta(limpia, 'en') };
+    }
+    return null;
+  }
+
+  const es = RUTAS_EN_A_ES[limpia];
+  if (es) return { es, en: limpia };
+  const enEspanol = traducirRuta(limpia, 'es');
+  if (PREFIJOS_CON_MISMO_SLUG.some((p) => enEspanol.startsWith(p))) {
+    return { es: enEspanol, en: limpia };
+  }
+  return null;
+};

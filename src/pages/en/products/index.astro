@@ -3,26 +3,35 @@ import WebsiteLayout from "@/layouts/websiteLayout.astro";
 import SEO from "@/components/shared/SEO.astro";
 import WebshopContent from "@/components/shared/WebshopContent.astro";
 import { generateBreadcrumbSchema } from "@/lib/seo-utils";
+import { seoDeCategoria } from "@/lib/webshop-seo";
 
 export const prerender = false;
 
-const siteUrl = Astro.site?.href || Astro.url.origin;
+const siteUrl = (Astro.site?.href || Astro.url.origin).replace(/\/$/, '');
+
+// With ?category=<slug> this is that category's page: its own title,
+// description, canonical and hreflang (they all used to point at /en/products).
+const categoriaSeo = await seoDeCategoria(Astro.url, 'en', Astro.site || Astro.url.origin);
+
 const breadcrumbSchema = generateBreadcrumbSchema([
   { name: 'Home', url: `${siteUrl}/en` },
-  { name: 'Products', url: `${siteUrl}/en/products` }
+  { name: 'Products', url: `${siteUrl}/en/products` },
+  ...(categoriaSeo ? [{ name: categoriaSeo.nombre, url: categoriaSeo.canonical }] : [])
 ]);
 ---
 
 <WebsiteLayout
   title="Products"
-  seoTitle="Products - Star Filters Catalog"
-  description="Explore our full catalog of industrial air filters, cleanroom accessories, UMA units, air showers and laminar flow cabinets."
+  seoTitle={categoriaSeo?.titulo || "Products - Star Filters Catalog"}
+  description={categoriaSeo?.descripcion || "Explore our full catalog of industrial air filters, cleanroom accessories, UMA units, air showers and laminar flow cabinets."}
   keywords={['air filters', 'HEPA filters', 'cleanroom', 'UMA', 'air shower']}
 >
   <SEO
     slot="seo"
-    title="Products - Star Filters"
-    description="Industrial air filter catalog."
+    title={categoriaSeo?.titulo || "Products - Star Filters"}
+    description={categoriaSeo?.descripcion || "Industrial air filter catalog."}
+    canonical={categoriaSeo?.canonical}
+    alternateLanguages={categoriaSeo?.alternativas}
     ogType="website"
     keywords={['air filters', 'HEPA filters']}
   />
